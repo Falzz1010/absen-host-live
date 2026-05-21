@@ -9,6 +9,10 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportAction;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
+use pxlrbt\FilamentExcel\Columns\Column;
+use pxlrbt\FilamentExcel\Exports\ExcelExport;
 
 class AttendanceResource extends Resource
 {
@@ -132,22 +136,22 @@ class AttendanceResource extends Resource
                                 $data['date_until'],
                                 fn ($query, $date) => $query->whereDate('date', '<=', $date),
                             );
-                    })
+                    }),
             ])
             ->headerActions([
-                \pxlrbt\FilamentExcel\Actions\Tables\ExportAction::make()
+                ExportAction::make()
                     ->label('Download Rekap Excel')
                     ->icon('heroicon-o-document-arrow-down')
                     ->color('success')
                     ->exports([
-                        \pxlrbt\FilamentExcel\Exports\ExcelExport::make()
-                            ->withFilename(fn() => 'Rekap_Absensi_Host_' . date('d_M_Y'))
+                        ExcelExport::make()
+                            ->withFilename(fn () => 'Rekap_Absensi_Host_'.date('d_M_Y'))
                             ->withColumns([
-                                \pxlrbt\FilamentExcel\Columns\Column::make('user.name')->heading('Nama Host'),
-                                \pxlrbt\FilamentExcel\Columns\Column::make('date')->heading('Tanggal'),
-                                \pxlrbt\FilamentExcel\Columns\Column::make('check_in')->heading('Jam Masuk'),
-                                \pxlrbt\FilamentExcel\Columns\Column::make('check_out')->heading('Jam Keluar'),
-                                \pxlrbt\FilamentExcel\Columns\Column::make('status')->heading('Status Kehadiran'),
+                                Column::make('user.name')->heading('Nama Host'),
+                                Column::make('date')->heading('Tanggal'),
+                                Column::make('check_in')->heading('Jam Masuk'),
+                                Column::make('check_out')->heading('Jam Keluar'),
+                                Column::make('status')->heading('Status Kehadiran'),
                             ]),
                     ]),
             ])
@@ -158,23 +162,24 @@ class AttendanceResource extends Resource
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
-                    \pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction::make()
+                    ExportBulkAction::make()
                         ->label('Export Baris Terpilih')
                         ->icon('heroicon-o-document-arrow-down')
                         ->color('success')
                         ->exports([
-                            \pxlrbt\FilamentExcel\Exports\ExcelExport::make()
-                                ->withFilename(fn() => 'Absensi_Host_Terpilih_' . date('d_M_Y'))
+                            ExcelExport::make()
+                                ->withFilename(fn () => 'Absensi_Host_Terpilih_'.date('d_M_Y'))
                                 ->withColumns([
-                                    \pxlrbt\FilamentExcel\Columns\Column::make('user.name')->heading('Nama Host'),
-                                    \pxlrbt\FilamentExcel\Columns\Column::make('date')->heading('Tanggal'),
-                                    \pxlrbt\FilamentExcel\Columns\Column::make('check_in')->heading('Jam Masuk'),
-                                    \pxlrbt\FilamentExcel\Columns\Column::make('check_out')->heading('Jam Keluar'),
-                                    \pxlrbt\FilamentExcel\Columns\Column::make('status')->heading('Status'),
+                                    Column::make('user.name')->heading('Nama Host'),
+                                    Column::make('date')->heading('Tanggal'),
+                                    Column::make('check_in')->heading('Jam Masuk'),
+                                    Column::make('check_out')->heading('Jam Keluar'),
+                                    Column::make('status')->heading('Status'),
                                 ]),
                         ]),
                 ]),
             ])
+            ->poll('10s')
             ->defaultSort('date', 'desc');
     }
 

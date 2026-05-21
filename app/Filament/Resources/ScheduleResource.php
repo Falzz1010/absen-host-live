@@ -3,23 +3,26 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ScheduleResource\Pages;
-use App\Filament\Resources\ScheduleResource\RelationManagers;
 use App\Models\Schedule;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Database\Eloquent\Collection;
 
 class ScheduleResource extends Resource
 {
     protected static ?string $model = Schedule::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+
     protected static ?string $navigationLabel = 'Jadwal Host';
+
     protected static ?string $modelLabel = 'Jadwal';
+
     protected static ?string $pluralModelLabel = 'Jadwal Host';
 
     // Authorization methods
@@ -63,7 +66,26 @@ class ScheduleResource extends Resource
                         Forms\Components\DatePicker::make('date')
                             ->label('Tanggal')
                             ->default(now())
-                            ->required(),
+                            ->required()
+                            ->rules([
+                                fn (Forms\Get $get, ?Schedule $record): \Closure => function (string $attribute, $value, \Closure $fail) use ($get, $record) {
+                                    $userId = $get('user_id');
+                                    if (! $userId) {
+                                        return;
+                                    }
+
+                                    $query = Schedule::where('user_id', $userId)
+                                        ->whereDate('date', $value);
+
+                                    if ($record) {
+                                        $query->where('id', '!=', $record->id);
+                                    }
+
+                                    if ($query->exists()) {
+                                        $fail('Host sudah memiliki jadwal lain pada tanggal ini.');
+                                    }
+                                },
+                            ]),
                         Forms\Components\Select::make('shift')
                             ->label('Pilih Shift')
                             ->options([
@@ -105,11 +127,19 @@ class ScheduleResource extends Resource
                             ->label('Jam Keluar')
                             ->seconds(false)
                             ->required()
-                            ->disabled(fn ($get) => $get('shift') !== 'custom'),
+                            ->disabled(fn ($get) => $get('shift') !== 'custom')
+                            ->rules([
+                                fn (Forms\Get $get): \Closure => function (string $attribute, $value, \Closure $fail) use ($get) {
+                                    $startTime = $get('start_time');
+                                    if ($startTime && $value && $value <= $startTime) {
+                                        $fail('Jam keluar harus lebih lambat dari jam masuk.');
+                                    }
+                                },
+                            ]),
                         Forms\Components\Textarea::make('note')
                             ->label('Catatan (Opsional)')
                             ->columnSpanFull(),
-                    ])->columns(2)
+                    ])->columns(2),
             ]);
     }
 
@@ -146,6 +176,14 @@ class ScheduleResource extends Resource
                 Tables\Filters\SelectFilter::make('user_id')
                     ->label('Filter Host')
                     ->relationship('user', 'name', fn ($query) => $query->role('host')),
+                Tables\Filters\SelectFilter::make('shift')
+                    ->label('Filter Shift')
+                    ->options([
+                        'pagi' => '🌅 Pagi',
+                        'siang' => '☀️ Siang',
+                        'malam' => '🌙 Malam',
+                        'custom' => '⚙️ Custom',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
@@ -160,30 +198,45 @@ class ScheduleResource extends Resource
                         ->requiresConfirmation()
                         ->modalHeading('Salin Jadwal ke Minggu Depan')
                         ->modalDescription('Jadwal yang ditandai akan diduplikat untuk 7 hari ke depan dari tanggal jadwal tersebut.')
-                        ->action(function (\Illuminate\Database\Eloquent\Collection $records) {
-                            $createdCount = 0;
+                        ->action(function (Collection $records) {
+                            // Ambil semua user_id unik dan target tanggal unik
+                            $userIds = $records->pluck('user_id')->unique()->toArray();
+                            $targetDates = $records->map(fn ($r) => Carbon::parse($r->date)->addDays(7)->toDateString())->unique()->toArray();
+
+                            // Query 1 kali untuk mendapatkan jadwal yang sudah ada (mencegah Query in Loop - Eloquent Best Practices)
+                            $existingSchedules = Schedule::whereIn('user_id', $userIds)
+                                ->whereIn('date', $targetDates)
+                                ->get()
+                                ->groupBy(fn ($s) => $s->user_id.'_'.Carbon::parse($s->date)->toDateString());
+
+                            $toInsert = [];
+
                             foreach ($records as $schedule) {
-                                $newDate = \Carbon\Carbon::parse($schedule->date)->addDays(7);
-                                
-                                // Cek apakah sudah ada jadwal di hari tersebut
-                                $exists = \App\Models\Schedule::where('user_id', $schedule->user_id)
-                                    ->whereDate('date', $newDate)
-                                    ->exists();
-                                    
-                                if (!$exists) {
-                                    \App\Models\Schedule::create([
+                                $newDate = Carbon::parse($schedule->date)->addDays(7);
+                                $key = $schedule->user_id.'_'.$newDate->toDateString();
+
+                                // Cek dalam memory collection, bukan query database lagi
+                                if (! $existingSchedules->has($key)) {
+                                    $toInsert[] = [
                                         'user_id' => $schedule->user_id,
-                                        'date' => $newDate,
+                                        'date' => $newDate->toDateString(),
                                         'shift' => $schedule->shift,
                                         'start_time' => $schedule->start_time,
                                         'end_time' => $schedule->end_time,
                                         'note' => $schedule->note,
-                                    ]);
-                                    $createdCount++;
+                                        'created_at' => now(),
+                                        'updated_at' => now(),
+                                    ];
                                 }
                             }
-                            
-                            \Filament\Notifications\Notification::make()
+
+                            $createdCount = 0;
+                            if (! empty($toInsert)) {
+                                Schedule::insert($toInsert);
+                                $createdCount = count($toInsert);
+                            }
+
+                            Notification::make()
                                 ->title("Berhasil menyalin $createdCount jadwal ke minggu depan!")
                                 ->success()
                                 ->send();
@@ -191,7 +244,8 @@ class ScheduleResource extends Resource
                         ->deselectRecordsAfterCompletion(),
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
+            ])
+            ->poll('10s');
     }
 
     public static function getPages(): array

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,36 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Leave extends Model
 {
     use HasFactory;
+
+    public static function booted()
+    {
+        static::created(function ($leave) {
+            $admins = User::admin()->get();
+            $startDate = $leave->start_date ? $leave->start_date->format('d M Y') : '';
+
+            Notification::make()
+                ->title('Pengajuan Izin/Cuti Baru')
+                ->body("Host **{$leave->user->name}** mengajukan **".ucfirst($leave->type)."** mulai tanggal **{$startDate}**.")
+                ->success()
+                ->sendToDatabase($admins);
+        });
+
+        static::updated(function ($leave) {
+            if ($leave->isDirty('status')) {
+                $statusFormatted = match ($leave->status) {
+                    'approved' => 'Disetujui',
+                    'rejected' => 'Ditolak',
+                    default => 'Pending',
+                };
+
+                Notification::make()
+                    ->title('Status Pengajuan Izin/Cuti')
+                    ->body('Pengajuan **'.ucfirst($leave->type).'** Anda untuk tanggal **'.($leave->start_date ? $leave->start_date->format('d M Y') : '')."** telah **{$statusFormatted}**.")
+                    ->info()
+                    ->sendToDatabase($leave->user);
+            }
+        });
+    }
 
     protected $fillable = [
         'user_id',

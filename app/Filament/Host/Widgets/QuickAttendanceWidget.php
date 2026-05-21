@@ -23,9 +23,7 @@ class QuickAttendanceWidget extends Widget
 
     public function getTodaySchedule()
     {
-        return auth()->user()->schedules()
-            ->whereDate('date', today())
-            ->first();
+        return auth()->user()->todaySchedule();
     }
 
     public function checkIn()
@@ -42,7 +40,7 @@ class QuickAttendanceWidget extends Widget
         }
 
         // Cek jadwal hari ini - WAJIB ADA!
-        $schedule = auth()->user()->schedules()->whereDate('date', today())->first();
+        $schedule = $this->getTodaySchedule();
         
         if (!$schedule) {
             Notification::make()

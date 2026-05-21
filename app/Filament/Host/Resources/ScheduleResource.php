@@ -16,13 +16,13 @@ class ScheduleResource extends Resource
     protected static ?string $model = Schedule::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
-    
+
     protected static ?string $navigationLabel = 'Jadwal Saya';
-    
+
     protected static ?string $modelLabel = 'Jadwal';
-    
+
     protected static ?string $pluralModelLabel = 'Jadwal Saya';
-    
+
     protected static ?int $navigationSort = 3;
 
     // Host panel doesn't use permission system
@@ -116,7 +116,7 @@ class ScheduleResource extends Resource
                                 $data['date_until'],
                                 fn ($query, $date) => $query->whereDate('date', '<=', $date),
                             );
-                    })
+                    }),
             ])
             ->actions([
                 Tables\Actions\ViewAction::make(),
@@ -124,6 +124,7 @@ class ScheduleResource extends Resource
             ->bulkActions([
                 // No bulk actions for host
             ])
+            ->poll('10s')
             ->defaultSort('date', 'desc');
     }
 

@@ -6,9 +6,11 @@ use App\Filament\Resources\LeaveResource\Pages;
 use App\Models\Leave;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
 
 class LeaveResource extends Resource
 {
@@ -173,9 +175,9 @@ class LeaveResource extends Resource
                         } elseif ($record->type === 'izin') {
                             $user->increment('izin', $record->duration);
                         }
-                        \Filament\Notifications\Notification::make()
+                        Notification::make()
                             ->title('Disetujui!')
-                            ->body('Status diubah dan hari telah ditambahkan ke rekap '. $record->type .' Host.')
+                            ->body('Status diubah dan hari telah ditambahkan ke rekap '.$record->type.' Host.')
                             ->success()
                             ->send();
                     })
@@ -193,11 +195,12 @@ class LeaveResource extends Resource
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
-                    \pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction::make()
+                    ExportBulkAction::make()
                         ->label('Export Terpilih')
                         ->icon('heroicon-o-arrow-down-tray'),
                 ]),
             ])
+            ->poll('10s')
             ->defaultSort('created_at', 'desc');
     }
 

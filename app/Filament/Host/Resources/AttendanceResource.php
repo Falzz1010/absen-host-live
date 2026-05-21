@@ -16,13 +16,13 @@ class AttendanceResource extends Resource
     protected static ?string $model = Attendance::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-clock';
-    
+
     protected static ?string $navigationLabel = 'Absensi Saya';
-    
+
     protected static ?string $modelLabel = 'Absensi';
-    
+
     protected static ?string $pluralModelLabel = 'Absensi Saya';
-    
+
     protected static ?int $navigationSort = 1;
 
     // Host panel doesn't use permission system
@@ -110,7 +110,7 @@ class AttendanceResource extends Resource
                                 $data['date_until'],
                                 fn ($query, $date) => $query->whereDate('date', '<=', $date),
                             );
-                    })
+                    }),
             ])
             ->actions([
                 // Host hanya bisa view, tidak bisa edit
@@ -121,6 +121,7 @@ class AttendanceResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
+            ->poll('10s')
             ->defaultSort('date', 'desc');
     }
 

@@ -120,6 +120,27 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
+     * Get schedule for a specific date (with caching).
+     */
+    public function getScheduleForDate($date)
+    {
+        $dateStr = $date instanceof \Carbon\Carbon ? $date->format('Y-m-d') : $date;
+        $cacheKey = "user_{$this->id}_schedule_{$dateStr}";
+
+        return cache()->remember($cacheKey, now()->addDay(), function () use ($dateStr) {
+            return $this->schedules()->whereDate('date', $dateStr)->first();
+        });
+    }
+
+    /**
+     * Get today's schedule for the user (with caching).
+     */
+    public function todaySchedule()
+    {
+        return $this->getScheduleForDate(today());
+    }
+
+    /**
      * Get today's attendance for the user.
      */
     public function todayAttendance(): HasOne

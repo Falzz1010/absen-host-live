@@ -16,13 +16,13 @@ class LeaveResource extends Resource
     protected static ?string $model = Leave::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-calendar';
-    
+
     protected static ?string $navigationLabel = 'Izin & Cuti Saya';
-    
+
     protected static ?string $modelLabel = 'Izin & Cuti';
-    
+
     protected static ?string $pluralModelLabel = 'Izin & Cuti Saya';
-    
+
     protected static ?int $navigationSort = 2;
 
     // Host panel doesn't use permission system
@@ -145,6 +145,7 @@ class LeaveResource extends Resource
                         ->visible(fn () => false), // Host tidak bisa bulk delete
                 ]),
             ])
+            ->poll('10s')
             ->defaultSort('created_at', 'desc');
     }
 
