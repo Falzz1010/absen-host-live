@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class PermissionSeeder extends Seeder
 {
@@ -15,7 +15,7 @@ class PermissionSeeder extends Seeder
     public function run(): void
     {
         // Reset cached roles and permissions
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Define permissions for each resource
         $permissions = [
@@ -26,7 +26,7 @@ class PermissionSeeder extends Seeder
             'delete_users',
             'restore_users',
             'force_delete_users',
-            
+
             // Attendance Management
             'view_attendances',
             'create_attendances',
@@ -34,7 +34,7 @@ class PermissionSeeder extends Seeder
             'delete_attendances',
             'restore_attendances',
             'force_delete_attendances',
-            
+
             // Leave Management
             'view_leaves',
             'create_leaves',
@@ -44,7 +44,7 @@ class PermissionSeeder extends Seeder
             'reject_leaves',
             'restore_leaves',
             'force_delete_leaves',
-            
+
             // Schedule Management
             'view_schedules',
             'create_schedules',
@@ -52,7 +52,7 @@ class PermissionSeeder extends Seeder
             'delete_schedules',
             'restore_schedules',
             'force_delete_schedules',
-            
+
             // Dashboard & Reports
             'view_dashboard',
             'view_reports',

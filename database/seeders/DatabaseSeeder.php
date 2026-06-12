@@ -6,6 +6,7 @@ use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class DatabaseSeeder extends Seeder
 {
@@ -15,11 +16,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Create roles first
-        $adminRole = \Spatie\Permission\Models\Role::create(['name' => 'admin']);
-        $hostRole = \Spatie\Permission\Models\Role::create(['name' => 'host']);
-        
+        $adminRole = Role::create(['name' => 'admin']);
+        $hostRole = Role::create(['name' => 'host']);
+
         // Create Super Admin role
-        $superAdminRole = \Spatie\Permission\Models\Role::create(['name' => 'Super Admin']);
+        $superAdminRole = Role::create(['name' => 'Super Admin']);
 
         // Seed permissions
         $this->call(PermissionSeeder::class);

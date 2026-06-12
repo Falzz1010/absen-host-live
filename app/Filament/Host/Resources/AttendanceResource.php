@@ -117,9 +117,7 @@ class AttendanceResource extends Resource
                 Tables\Actions\ViewAction::make(),
             ])
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
+                // Host tidak boleh menghapus/memodifikasi log absensi historis
             ])
             ->poll('10s')
             ->defaultSort('date', 'desc');

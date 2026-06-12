@@ -83,6 +83,31 @@ class AttendanceResource extends Resource
                     ])
                     ->required()
                     ->default('hadir'),
+                Forms\Components\Section::make('Data Audit & Keamanan')
+                    ->description('Informasi deteksi lokasi GPS, IP, dan perangkat saat melakukan absensi.')
+                    ->schema([
+                        Forms\Components\TextInput::make('ip_address')
+                            ->label('IP Address')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('device')
+                            ->label('Perangkat/Browser')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('latitude_in')
+                            ->label('Latitude Check In')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('longitude_in')
+                            ->label('Longitude Check In')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('latitude_out')
+                            ->label('Latitude Check Out')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('longitude_out')
+                            ->label('Longitude Check Out')
+                            ->disabled(),
+                    ])
+                    ->columns(2)
+                    ->collapsible()
+                    ->visible(fn ($record) => $record !== null),
             ]);
     }
 
@@ -116,6 +141,38 @@ class AttendanceResource extends Resource
                         'cuti' => 'danger',
                         default => 'gray',
                     }),
+                Tables\Columns\TextColumn::make('gps_location')
+                    ->label('Lokasi GPS')
+                    ->html()
+                    ->getStateUsing(function ($record) {
+                        $html = '';
+                        if ($record->latitude_in && $record->longitude_in) {
+                            $html .= '<a href="https://www.google.com/maps/search/?api=1&query='.$record->latitude_in.','.$record->longitude_in.'" target="_blank" class="inline-flex items-center text-xs font-semibold text-success-600 dark:text-success-400 hover:underline">
+                                <svg class="w-4 h-4 mr-1 inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                In
+                            </a>';
+                        }
+                        if ($record->latitude_out && $record->longitude_out) {
+                            if ($html !== '') {
+                                $html .= ' | ';
+                            }
+                            $html .= '<a href="https://www.google.com/maps/search/?api=1&query='.$record->latitude_out.','.$record->longitude_out.'" target="_blank" class="inline-flex items-center text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+                                <svg class="w-4 h-4 mr-1 inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Out
+                            </a>';
+                        }
+
+                        return $html ?: '<span class="text-xs text-gray-400">-</span>';
+                    }),
+                Tables\Columns\TextColumn::make('ip_address')
+                    ->label('IP Address')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\TextColumn::make('device')
+                    ->label('Perangkat')
+                    ->limit(25)
+                    ->tooltip(fn ($state) => $state)
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('user_id')

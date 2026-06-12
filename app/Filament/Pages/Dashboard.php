@@ -2,9 +2,12 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Widgets\AttendanceChart;
+use App\Filament\Widgets\GreetingWidget;
+use App\Filament\Widgets\LeaveStatusChart;
+use App\Filament\Widgets\StatsOverview;
 use Filament\Actions\Action;
 use Filament\Pages\Dashboard as BaseDashboard;
-use App\Filament\Widgets\AttendanceCalendarWidget;
 
 class Dashboard extends BaseDashboard
 {
@@ -12,10 +15,10 @@ class Dashboard extends BaseDashboard
     {
         // Hanya tampilkan widget yang kita inginkan, tanpa default widgets
         return [
-            \App\Filament\Widgets\GreetingWidget::class,
-            \App\Filament\Widgets\StatsOverview::class,
-            \App\Filament\Widgets\AttendanceChart::class,
-            \App\Filament\Widgets\LeaveStatusChart::class,
+            GreetingWidget::class,
+            StatsOverview::class,
+            AttendanceChart::class,
+            LeaveStatusChart::class,
         ];
     }
 

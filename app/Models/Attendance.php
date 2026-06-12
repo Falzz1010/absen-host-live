@@ -45,6 +45,12 @@ class Attendance extends Model
         'check_in',
         'check_out',
         'status',
+        'latitude_in',
+        'longitude_in',
+        'latitude_out',
+        'longitude_out',
+        'ip_address',
+        'device',
     ];
 
     protected function casts(): array

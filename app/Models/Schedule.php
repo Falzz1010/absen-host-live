@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,7 +13,7 @@ class Schedule extends Model
     {
         static::saved(function ($schedule) {
             if ($schedule->date && $schedule->user_id) {
-                $dateStr = $schedule->date instanceof \Carbon\Carbon ? $schedule->date->format('Y-m-d') : \Carbon\Carbon::parse($schedule->date)->format('Y-m-d');
+                $dateStr = $schedule->date instanceof Carbon ? $schedule->date->format('Y-m-d') : Carbon::parse($schedule->date)->format('Y-m-d');
                 cache()->forget("user_{$schedule->user_id}_schedule_{$dateStr}");
             }
 
@@ -20,7 +21,7 @@ class Schedule extends Model
                 $oldUserId = $schedule->getOriginal('user_id') ?: $schedule->user_id;
                 $oldDate = $schedule->getOriginal('date');
                 if ($oldDate) {
-                    $oldDateStr = $oldDate instanceof \Carbon\Carbon ? $oldDate->format('Y-m-d') : \Carbon\Carbon::parse($oldDate)->format('Y-m-d');
+                    $oldDateStr = $oldDate instanceof Carbon ? $oldDate->format('Y-m-d') : Carbon::parse($oldDate)->format('Y-m-d');
                     cache()->forget("user_{$oldUserId}_schedule_{$oldDateStr}");
                 }
             }
@@ -28,7 +29,7 @@ class Schedule extends Model
 
         static::deleted(function ($schedule) {
             if ($schedule->date && $schedule->user_id) {
-                $dateStr = $schedule->date instanceof \Carbon\Carbon ? $schedule->date->format('Y-m-d') : \Carbon\Carbon::parse($schedule->date)->format('Y-m-d');
+                $dateStr = $schedule->date instanceof Carbon ? $schedule->date->format('Y-m-d') : Carbon::parse($schedule->date)->format('Y-m-d');
                 cache()->forget("user_{$schedule->user_id}_schedule_{$dateStr}");
             }
         });

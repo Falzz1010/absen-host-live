@@ -20,7 +20,7 @@ return new class extends Migration
             $table->time('end_time')->nullable();
             $table->text('note')->nullable();
             $table->timestamps();
-            
+
             // Mencegah jadwal ganda untuk user di tanggal yang sama
             $table->unique(['user_id', 'date']);
         });

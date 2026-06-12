@@ -2,24 +2,28 @@
 
 namespace App\Filament\Pages;
 
-use Filament\Pages\Page;
-use Filament\Forms\Form;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
-use Illuminate\Support\Facades\Hash;
+use Filament\Forms\Form;
 use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Illuminate\Support\Facades\Hash;
 
 class MyProfile extends Page implements HasForms
 {
     use InteractsWithForms;
 
     protected static ?string $navigationIcon = 'heroicon-o-user-circle';
+
     protected static ?string $navigationLabel = 'Profil Saya';
+
     protected static ?string $title = 'Profil Saya';
+
     protected static string $view = 'filament.pages.my-profile';
+
     protected static ?int $navigationSort = 3;
 
     public ?array $data = [];
@@ -88,15 +92,15 @@ class MyProfile extends Page implements HasForms
     public function save(): void
     {
         $data = $this->form->getState();
-        
+
         $user = auth()->user();
-        
+
         $user->name = $data['name'];
         $user->email = $data['email'];
         $user->phone = $data['phone'] ?? $user->phone;
         $user->birth_date = $data['birth_date'] ?? $user->birth_date;
 
-        if (!empty($data['new_password'])) {
+        if (! empty($data['new_password'])) {
             $user->password = Hash::make($data['new_password']);
         }
 

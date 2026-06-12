@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -15,7 +16,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasRoles;
+    use HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -124,7 +125,7 @@ class User extends Authenticatable implements FilamentUser
      */
     public function getScheduleForDate($date)
     {
-        $dateStr = $date instanceof \Carbon\Carbon ? $date->format('Y-m-d') : $date;
+        $dateStr = $date instanceof Carbon ? $date->format('Y-m-d') : $date;
         $cacheKey = "user_{$this->id}_schedule_{$dateStr}";
 
         return cache()->remember($cacheKey, now()->addDay(), function () use ($dateStr) {

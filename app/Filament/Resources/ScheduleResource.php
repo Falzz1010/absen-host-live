@@ -89,9 +89,10 @@ class ScheduleResource extends Resource
                         Forms\Components\Select::make('shift')
                             ->label('Pilih Shift')
                             ->options([
-                                'pagi' => '🌅 Pagi (08:00 - 16:00)',
-                                'siang' => '☀️ Siang (14:00 - 22:00)',
-                                'malam' => '🌙 Malam (19:00 - 23:00)',
+                                'tengah_malam' => '🌑 Shift 1 - Tengah Malam (00:00 - 06:00)',
+                                'pagi' => '🌅 Shift 2 - Pagi (06:00 - 12:00)',
+                                'magrib' => '🌆 Shift 3 - Magrib (12:00 - 18:00)',
+                                'malam' => '🌙 Shift 4 - Malam (18:00 - 00:00)',
                                 'custom' => '⚙️ Custom (Atur Jam Sendiri)',
                             ])
                             ->required()
@@ -99,17 +100,21 @@ class ScheduleResource extends Resource
                             ->afterStateUpdated(function ($state, callable $set) {
                                 // Auto-fill waktu berdasarkan shift
                                 match ($state) {
-                                    'pagi' => [
-                                        $set('start_time', '08:00'),
-                                        $set('end_time', '16:00'),
+                                    'tengah_malam' => [
+                                        $set('start_time', '00:00'),
+                                        $set('end_time', '06:00'),
                                     ],
-                                    'siang' => [
-                                        $set('start_time', '14:00'),
-                                        $set('end_time', '22:00'),
+                                    'pagi' => [
+                                        $set('start_time', '06:00'),
+                                        $set('end_time', '12:00'),
+                                    ],
+                                    'magrib' => [
+                                        $set('start_time', '12:00'),
+                                        $set('end_time', '18:00'),
                                     ],
                                     'malam' => [
-                                        $set('start_time', '19:00'),
-                                        $set('end_time', '23:00'),
+                                        $set('start_time', '18:00'),
+                                        $set('end_time', '00:00'),
                                     ],
                                     'custom' => [
                                         $set('start_time', null),
@@ -158,9 +163,18 @@ class ScheduleResource extends Resource
                 Tables\Columns\TextColumn::make('shift')
                     ->label('Shift')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'tengah_malam' => 'Shift 1',
+                        'pagi' => 'Shift 2',
+                        'magrib' => 'Shift 3',
+                        'malam' => 'Shift 4',
+                        'custom' => 'Custom',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
+                        'tengah_malam' => 'info',
                         'pagi' => 'success',
-                        'siang' => 'warning',
+                        'magrib' => 'warning',
                         'malam' => 'danger',
                         'custom' => 'gray',
                         default => 'gray',
@@ -179,9 +193,10 @@ class ScheduleResource extends Resource
                 Tables\Filters\SelectFilter::make('shift')
                     ->label('Filter Shift')
                     ->options([
-                        'pagi' => '🌅 Pagi',
-                        'siang' => '☀️ Siang',
-                        'malam' => '🌙 Malam',
+                        'tengah_malam' => '🌑 Shift 1 - Tengah Malam',
+                        'pagi' => '🌅 Shift 2 - Pagi',
+                        'magrib' => '🌆 Shift 3 - Magrib',
+                        'malam' => '🌙 Shift 4 - Malam',
                         'custom' => '⚙️ Custom',
                     ]),
             ])

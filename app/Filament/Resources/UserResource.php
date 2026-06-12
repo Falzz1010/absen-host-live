@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Validation\Rules\Password;
 
 class UserResource extends Resource
 {
@@ -80,7 +81,7 @@ class UserResource extends Resource
                             ->required(fn (string $operation): bool => $operation === 'create')
                             ->dehydrated(fn (?string $state): bool => filled($state))
                             ->maxLength(255)
-                            ->rule(\Illuminate\Validation\Rules\Password::min(8)->letters()->numbers()->symbols()),
+                            ->rule(Password::min(8)->letters()->numbers()->symbols()),
                     ])->columns(2),
 
                 Forms\Components\Section::make('Data Pribadi')

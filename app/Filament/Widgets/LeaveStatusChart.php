@@ -8,12 +8,12 @@ use Filament\Widgets\ChartWidget;
 class LeaveStatusChart extends ChartWidget
 {
     protected static ?string $heading = 'Distribusi Izin & Cuti';
-    
+
     protected static string $color = 'warning';
 
     protected static ?string $pollingInterval = '15s';
 
-    protected int | string | array $columnSpan = 1;
+    protected int|string|array $columnSpan = 1;
 
     protected static ?string $maxHeight = '300px';
 

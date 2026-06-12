@@ -8,12 +8,12 @@ use Filament\Widgets\ChartWidget;
 class AttendanceChart extends ChartWidget
 {
     protected static ?string $heading = 'Analisis Kehadiran (7 Hari Terakhir)';
-    
+
     protected static string $color = 'info';
 
     protected static ?string $pollingInterval = '15s';
 
-    protected int | string | array $columnSpan = 1;
+    protected int|string|array $columnSpan = 1;
 
     protected static ?string $maxHeight = '300px';
 
@@ -28,10 +28,10 @@ class AttendanceChart extends ChartWidget
         for ($i = 6; $i >= 0; $i--) {
             $dateString = now()->subDays($i)->format('Y-m-d');
             $dayData = $attendances->get($dateString, collect());
-            
+
             $hadirData[] = $dayData->where('status', 'hadir')->count();
             $telatData[] = $dayData->where('status', 'telat')->count();
-            
+
             $labels[] = now()->subDays($i)->format('d M');
         }
 

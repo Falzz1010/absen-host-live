@@ -3,8 +3,8 @@
 namespace App\Filament\Pages\Auth;
 
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Section;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Pages\Auth\EditProfile as BaseEditProfile;
@@ -36,9 +36,9 @@ class EditProfile extends BaseEditProfile
 
                 Section::make('Informasi Karyawan (Read-Only)')
                     ->schema([
-                        \Filament\Forms\Components\Placeholder::make('role')
+                        Placeholder::make('role')
                             ->label('Role')
-                            ->content(fn () => auth()->user()->getRoleNames()->map(fn($r) => ucfirst($r))->implode(', ')),
+                            ->content(fn () => auth()->user()->getRoleNames()->map(fn ($r) => ucfirst($r))->implode(', ')),
                         DatePicker::make('join_date')
                             ->label('Tanggal Masuk')
                             ->disabled(),

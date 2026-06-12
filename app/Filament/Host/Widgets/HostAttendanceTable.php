@@ -6,12 +6,19 @@ use App\Models\Attendance;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget as BaseWidget;
+use Livewire\Attributes\On;
 
 class HostAttendanceTable extends BaseWidget
 {
+    #[On('attendance-updated')]
+    public function refreshTable(): void
+    {
+        // This method is triggered by the attendance-updated event to refresh the table.
+    }
+
     protected static ?int $sort = 2;
-    
-    protected int | string | array $columnSpan = 'full';
+
+    protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
     {

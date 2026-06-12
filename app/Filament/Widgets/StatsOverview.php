@@ -38,7 +38,7 @@ class StatsOverview extends BaseWidget
                 ->description('Host datang terlambat')
                 ->descriptionIcon('heroicon-m-clock')
                 ->color('danger'),
-            Stat::make('Pending Izin', \App\Models\Leave::where('status', 'pending')->count())
+            Stat::make('Pending Izin', Leave::where('status', 'pending')->count())
                 ->description('Menunggu persetujuan')
                 ->descriptionIcon('heroicon-m-document-text')
                 ->color('warning'),
