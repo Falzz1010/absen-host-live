@@ -43,11 +43,11 @@ class EditProfile extends BaseEditProfile
                             ->label('Tanggal Masuk')
                             ->disabled(),
                         TextInput::make('cuti')
-                            ->label('Sisa Cuti')
+                            ->label('Cuti Diambil')
                             ->numeric()
                             ->disabled(),
                         TextInput::make('izin')
-                            ->label('Sisa Izin')
+                            ->label('Izin Diambil')
                             ->numeric()
                             ->disabled(),
                     ])->columns(2),

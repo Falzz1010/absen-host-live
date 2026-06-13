@@ -77,11 +77,11 @@ class MyProfile extends Page implements HasForms
                             ->label('Tanggal Masuk')
                             ->disabled(),
                         TextInput::make('cuti')
-                            ->label('Sisa Cuti (Hari)')
+                            ->label('Cuti Diambil (Hari)')
                             ->numeric()
                             ->disabled(),
                         TextInput::make('izin')
-                            ->label('Sisa Izin (Hari)')
+                            ->label('Izin Diambil (Hari)')
                             ->numeric()
                             ->disabled(),
                     ])->columns(2),
